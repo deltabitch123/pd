@@ -1,0 +1,1043 @@
+--[[
+    JomHUB [PD PREMIUM]
+    Theme: Solo Leveling (System Interface) - Modern & Safe
+    Features: RGB, Perfect Alignment, Advanced ESP, Modular
+]]
+
+local ll1IIl1l1lIl = game:GetService("Players")
+local l1IllIIlII1I = game:GetService("TweenService")
+local I1l11llI1II1 = game:GetService("RunService")
+local I1I11llll1II = game:GetService("UserInputService")
+local I1I1lIIllIlI = game:GetService("CoreGui")
+local llIII1lI1Ill = game:GetService("Workspace")
+local lII1lIllIIll = llIII1lI1Ill.CurrentCamera
+local II1l1Il1I11l = ll1IIl1l1lIl.LocalPlayer
+local lllI1lII1II1 = II1l1Il1I11l:GetMouse()
+
+-- // Configuration & Settings
+local I11llIII1I1I = {
+    Theme = {
+        Background = Color3.fromRGB(8, 10, 15),       -- Dark System Void
+        Foreground = Color3.fromRGB(15, 18, 25),      -- Slightly lighter for panels
+        Accent = Color3.fromRGB(0, 229, 255),         -- System Neon Blue
+        Text = Color3.fromRGB(220, 220, 220),         -- White/Grey
+        TextDark = Color3.fromRGB(130, 130, 150),     -- Muted Text
+        Danger = Color3.fromRGB(255, 50, 50),         -- System Alert Red
+        RGBEnabled = true
+    },
+    Combat = {
+        Aimbot = false,
+        AimPart = "Head",
+        AimKey = Enum.UserInputType.MouseButton2,
+            NoRecoil = false,
+            InstaHit = false
+        },
+        Character = {
+            ZoomEnabled = false,
+            ZoomFOV = 20,
+            ZoomKey = Enum.KeyCode.Z,
+            FOV = 70    
+    },
+    ESP = {
+        Player = { Box = false, Name = false, Distance = false, HealthBar = false, Line = false, Skeleton = false, HeadDot = false },
+        NPC = { Box = false, Name = false, Distance = false, HealthBar = false, Line = false, Skeleton = false, HeadDot = false },
+        Exit = { Box = false, Name = false, Distance = false },
+        Loot = {},
+        Dropped = false,
+        Mines = false,
+        MaxDistance = 500
+    }
+}
+
+-- // UI Parent & Cleanup System
+local function getUiParent()
+    local l11IllI11lII, IllI11lI1lI1 = pcall(function() return gethui() end)
+    if not l11IllI11lII or not IllI11lI1lI1 then l11IllI11lII, IllI11lI1lI1 = pcall(function() return I1I1lIIllIlI end) end
+    if not l11IllI11lII or not IllI11lI1lI1 then IllI11lI1lI1 = II1l1Il1I11l:WaitForChild("PlayerGui") end
+    return IllI11lI1lI1
+end
+
+for _, v in pairs(getUiParent():GetChildren()) do
+    if v.Name == "JomHUB_PremiumSystem" then v:Destroy() end
+end
+
+local l111l111lIII = {}
+local l1Il1l11lIIl = {}
+
+local function RegisterConnection(conn) table.insert(l111l111lIII, conn) return conn end
+local function RegisterDrawing(draw) table.insert(l1Il1l11lIIl, draw) return draw end
+
+-- // GUI Framework Creation
+local I11IlI11lll1 = Instance.new("ScreenGui")
+I11IlI11lll1.Name = "JomHUB_PremiumSystem"
+I11IlI11lll1.ResetOnSpawn = false
+I11IlI11lll1.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+I11IlI11lll1.Parent = getUiParent()
+
+I11IlI11lll1.Destroying:Connect(function()
+    for _, conn in ipairs(l111l111lIII) do if conn.Disconnect then conn:Disconnect() end end
+    for _, draw in ipairs(l1Il1l11lIIl) do if draw.Remove then draw:Remove() end end
+end)
+
+-- // Toggle Button
+local lIIII1I1IIll = Instance.new("TextButton")
+lIIII1I1IIll.Name = "OpenToggle"
+lIIII1I1IIll.Size = UDim2.new(0, 45, 0, 45)
+lIIII1I1IIll.Position = UDim2.new(0.5, -22, 0, 20)
+lIIII1I1IIll.BackgroundColor3 = I11llIII1I1I.Theme.Background
+lIIII1I1IIll.BackgroundTransparency = 0.15
+lIIII1I1IIll.Text = "J"
+lIIII1I1IIll.TextColor3 = I11llIII1I1I.Theme.Accent
+lIIII1I1IIll.Font = Enum.Font.Code
+lIIII1I1IIll.TextSize = 16
+lIIII1I1IIll.BorderSizePixel = 0
+lIIII1I1IIll.Parent = I11IlI11lll1
+
+local I11ll1I1lIl1 = Instance.new("UICorner")
+I11ll1I1lIl1.CornerRadius = UDim.new(0, 8)
+I11ll1I1lIl1.Parent = lIIII1I1IIll
+
+local I1I1IIIl1ll1 = Instance.new("UIStroke")
+I1I1IIIl1ll1.Color = I11llIII1I1I.Theme.Accent
+I1I1IIIl1ll1.Thickness = 2
+I1I1IIIl1ll1.Parent = lIIII1I1IIll
+
+local I1lllI1llll1, llIl1lI1I1Il, I11IlI1lIll1, IIlII1IIllll
+lIIII1I1IIll.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then I1lllI1llll1 = true I11IlI1lIll1 = input.Position IIlII1IIllll = lIIII1I1IIll.Position input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then I1lllI1llll1 = false end end) end end)
+lIIII1I1IIll.InputChanged:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement then llIl1lI1I1Il = input end end)
+RegisterConnection(I1I11llll1II.InputChanged:Connect(function(input) if input == llIl1lI1I1Il and I1lllI1llll1 then local l1llllI1III1 = input.Position - I11IlI1lIll1 lIIII1I1IIll.Position = UDim2.new(IIlII1IIllll.X.Scale, IIlII1IIllll.X.Offset + l1llllI1III1.X, IIlII1IIllll.Y.Scale, IIlII1IIllll.Y.Offset + l1llllI1III1.Y) end end))
+
+-- // Main Window
+local lll1IlIII111 = Instance.new("Frame")
+lll1IlIII111.Name = "SystemWindow"
+lll1IlIII111.Size = UDim2.new(0, 650, 0, 420)
+lll1IlIII111.Position = UDim2.new(0.5, -325, 0.5, -210)
+lll1IlIII111.BackgroundColor3 = I11llIII1I1I.Theme.Background
+lll1IlIII111.BackgroundTransparency = 0.15 -- Glassmorphism
+lll1IlIII111.BorderSizePixel = 0
+lll1IlIII111.ClipsDescendants = true
+lll1IlIII111.Active = true
+lll1IlIII111.Parent = I11IlI11lll1
+
+lIIII1I1IIll.MouseButton1Click:Connect(function()
+    if lll1IlIII111 then lll1IlIII111.Visible = not lll1IlIII111.Visible end
+end)
+
+local l1I111I1lll1 = Instance.new("UICorner")
+l1I111I1lll1.CornerRadius = UDim.new(0, 8)
+l1I111I1lll1.Parent = lll1IlIII111
+
+-- RGB Stroke
+local lll1IIlII1I1 = Instance.new("UIStroke")
+lll1IIlII1I1.Color = I11llIII1I1I.Theme.Accent
+lll1IIlII1I1.Thickness = 2
+lll1IIlII1I1.Parent = lll1IlIII111
+
+task.spawn(function()
+    local llllI1lllIll = 0
+    while I11IlI11lll1.Parent do
+        if I11llIII1I1I.Theme.RGBEnabled then
+            llllI1lllIll = llllI1lllIll + 0.002
+            if llllI1lllIll > 1 then llllI1lllIll = 0 end
+            local I1I11I1lIlI1 = Color3.fromHSV(llllI1lllIll, 1, 1)
+            lll1IIlII1I1.Color = I1I11I1lIlI1
+            I1I1IIIl1ll1.Color = I1I11I1lIlI1
+        else
+            lll1IIlII1I1.Color = I11llIII1I1I.Theme.Accent
+            I1I1IIIl1ll1.Color = I11llIII1I1I.Theme.Accent
+        end
+        task.wait()
+    end
+end)
+
+-- // Header & Dragging
+local l1I11I1l11ll = Instance.new("Frame")
+l1I11I1l11ll.Size = UDim2.new(1, 0, 0, 40)
+l1I11I1l11ll.BackgroundColor3 = I11llIII1I1I.Theme.Foreground
+l1I11I1l11ll.BackgroundTransparency = 0.5
+l1I11I1l11ll.BorderSizePixel = 0
+l1I11I1l11ll.Parent = lll1IlIII111
+
+local l1I1I1II1II1 = Instance.new("TextLabel")
+l1I1I1II1II1.Size = UDim2.new(1, -20, 1, 0)
+l1I1I1II1II1.Position = UDim2.new(0, 15, 0, 0)
+l1I1I1II1II1.BackgroundTransparency = 1
+l1I1I1II1II1.Text = "[ PREMIUM SCRIPT ]"
+l1I1I1II1II1.Font = Enum.Font.Code
+l1I1I1II1II1.TextSize = 16
+l1I1I1II1II1.TextColor3 = I11llIII1I1I.Theme.Accent
+l1I1I1II1II1.TextXAlignment = Enum.TextXAlignment.Left
+l1I1I1II1II1.Parent = l1I11I1l11ll
+
+local llIII1IllII1, I1lllll1ll1I, IlIllIlI1lII, IlIIlI1lI1II
+l1I11I1l11ll.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        llIII1IllII1 = true IlIllIlI1lII = input.Position IlIIlI1lI1II = lll1IlIII111.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then llIII1IllII1 = false end end)
+    end
+end)
+l1I11I1l11ll.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then I1lllll1ll1I = input end
+end)
+RegisterConnection(I1I11llll1II.InputChanged:Connect(function(input)
+    if input == I1lllll1ll1I and llIII1IllII1 then
+        local l1llllI1III1 = input.Position - IlIllIlI1lII
+        lll1IlIII111.Position = UDim2.new(IlIIlI1lI1II.X.Scale, IlIIlI1lI1II.X.Offset + l1llllI1III1.X, IlIIlI1lI1II.Y.Scale, IlIIlI1lI1II.Y.Offset + l1llllI1III1.Y)
+    end
+end))
+
+-- // Sidebar System
+local llI111I1l11l = Instance.new("Frame")
+llI111I1l11l.Size = UDim2.new(0, 140, 1, -40)
+llI111I1l11l.Position = UDim2.new(0, 0, 0, 40)
+llI111I1l11l.BackgroundColor3 = I11llIII1I1I.Theme.Foreground
+llI111I1l11l.BackgroundTransparency = 0.3
+llI111I1l11l.BorderSizePixel = 0
+llI111I1l11l.Parent = lll1IlIII111
+
+local lI11l1I1l1lI = Instance.new("UIListLayout")
+lI11l1I1l1lI.Padding = UDim.new(0, 5)
+lI11l1I1l1lI.HorizontalAlignment = Enum.HorizontalAlignment.Center
+lI11l1I1l1lI.SortOrder = Enum.SortOrder.LayoutOrder
+lI11l1I1l1lI.Parent = llI111I1l11l
+
+local Il1I1I11lI1I = Instance.new("UIPadding")
+Il1I1I11lI1I.PaddingTop = UDim.new(0, 10)
+Il1I1I11lI1I.Parent = llI111I1l11l
+
+local lI1III1I1lI1 = Instance.new("Frame")
+lI1III1I1lI1.Size = UDim2.new(1, -140, 1, -40)
+lI1III1I1lI1.Position = UDim2.new(0, 140, 0, 40)
+lI1III1I1lI1.BackgroundTransparency = 1
+lI1III1I1lI1.Parent = lll1IlIII111
+
+-- // System Notifications
+local function Notify(title, text, duration)
+    -- Custom notification implementation here if needed
+    print("[SYSTEM] " .. title .. ": " .. text)
+end
+
+-- // Tab System (Perfect Align)
+local ll11llI11lIl = {}
+local IIl1lIIlII1I = nil
+
+local function CreateTab(name, icon)
+    local IIlll11IIIIl = Instance.new("TextButton")
+    IIlll11IIIIl.Size = UDim2.new(0.9, 0, 0, 35)
+    IIlll11IIIIl.BackgroundColor3 = I11llIII1I1I.Theme.Background
+    IIlll11IIIIl.BackgroundTransparency = 0.5
+    IIlll11IIIIl.Text = name:upper()
+    IIlll11IIIIl.TextColor3 = I11llIII1I1I.Theme.TextDark
+    IIlll11IIIIl.Font = Enum.Font.Code
+    IIlll11IIIIl.TextSize = 13
+    IIlll11IIIIl.Parent = llI111I1l11l
+    Instance.new("UICorner", IIlll11IIIIl).CornerRadius = UDim.new(0, 6)
+    
+    local I1lI111lllI1 = Instance.new("ScrollingFrame")
+    I1lI111lllI1.Size = UDim2.new(1, -20, 1, -20)
+    I1lI111lllI1.Position = UDim2.new(0, 10, 0, 10)
+    I1lI111lllI1.BackgroundTransparency = 1
+    I1lI111lllI1.ScrollBarThickness = 2
+    I1lI111lllI1.Visible = false
+    I1lI111lllI1.Parent = lI1III1I1lI1
+    
+    -- Two perfectly aligned columns
+    local I1lIIl1I111l = Instance.new("Frame")
+    I1lIIl1I111l.Size = UDim2.new(0.48, 0, 1, 0)
+    I1lIIl1I111l.BackgroundTransparency = 1
+    I1lIIl1I111l.Parent = I1lI111lllI1
+    local llI1lll1111l = Instance.new("UIListLayout")
+    llI1lll1111l.Padding = UDim.new(0, 8)
+    llI1lll1111l.SortOrder = Enum.SortOrder.LayoutOrder
+    llI1lll1111l.Parent = I1lIIl1I111l
+    
+    local IlIl1Ill1IlI = Instance.new("Frame")
+    IlIl1Ill1IlI.Size = UDim2.new(0.48, 0, 1, 0)
+    IlIl1Ill1IlI.Position = UDim2.new(0.52, 0, 0, 0)
+    IlIl1Ill1IlI.BackgroundTransparency = 1
+    IlIl1Ill1IlI.Parent = I1lI111lllI1
+    local IllI1l1I1l11 = Instance.new("UIListLayout")
+    IllI1l1I1l11.Padding = UDim.new(0, 8)
+    IllI1l1I1l11.SortOrder = Enum.SortOrder.LayoutOrder
+    IllI1l1I1l11.Parent = IlIl1Ill1IlI
+    
+    local function UpdateCanvas()
+        local II1IlIIlll11 = math.max(llI1lll1111l.AbsoluteContentSize.Y, IllI1l1I1l11.AbsoluteContentSize.Y)
+        I1lI111lllI1.CanvasSize = UDim2.new(0, 0, 0, II1IlIIlll11 + 20)
+    end
+    llI1lll1111l:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
+    IllI1l1I1l11:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
+    
+    IIlll11IIIIl.MouseButton1Click:Connect(function()
+        if IIl1lIIlII1I then
+            IIl1lIIlII1I.Btn.TextColor3 = I11llIII1I1I.Theme.TextDark
+            IIl1lIIlII1I.Frame.Visible = false
+            l1IllIIlII1I:Create(IIl1lIIlII1I.Btn, TweenInfo.new(0.2), {BackgroundColor3 = I11llIII1I1I.Theme.Background}):Play()
+        end
+        IIl1lIIlII1I = {Btn = IIlll11IIIIl, Frame = I1lI111lllI1}
+        IIlll11IIIIl.TextColor3 = I11llIII1I1I.Theme.Accent
+        I1lI111lllI1.Visible = true
+        l1IllIIlII1I:Create(IIlll11IIIIl, TweenInfo.new(0.2), {BackgroundColor3 = I11llIII1I1I.Theme.Foreground}):Play()
+    end)
+    
+    if not IIl1lIIlII1I then
+        IIl1lIIlII1I = {Btn = IIlll11IIIIl, Frame = I1lI111lllI1}
+        IIlll11IIIIl.TextColor3 = I11llIII1I1I.Theme.Accent
+        I1lI111lllI1.Visible = true
+        IIlll11IIIIl.BackgroundColor3 = I11llIII1I1I.Theme.Foreground
+    end
+    
+    return I1lIIl1I111l, IlIl1Ill1IlI
+end
+
+-- // UI Component Builders
+local function CreateSection(IllI11lI1lI1, title)
+    local lII1IIIlIlII = Instance.new("TextLabel")
+    lII1IIIlIlII.Size = UDim2.new(1, 0, 0, 20)
+    lII1IIIlIlII.BackgroundTransparency = 1
+    lII1IIIlIlII.Text = title
+    lII1IIIlIlII.TextColor3 = I11llIII1I1I.Theme.Accent
+    lII1IIIlIlII.Font = Enum.Font.Code
+    lII1IIIlIlII.TextSize = 14
+    lII1IIIlIlII.TextXAlignment = Enum.TextXAlignment.Left
+    lII1IIIlIlII.Parent = IllI11lI1lI1
+end
+
+local function CreateToggle(IllI11lI1lI1, text, default, callback)
+    local Illll1I1IIIl = Instance.new("TextButton")
+    Illll1I1IIIl.Size = UDim2.new(1, 0, 0, 32)
+    Illll1I1IIIl.BackgroundColor3 = I11llIII1I1I.Theme.Foreground
+    Illll1I1IIIl.BackgroundTransparency = 0.2
+    Illll1I1IIIl.Text = ""
+    Illll1I1IIIl.AutoButtonColor = false
+    Illll1I1IIIl.Parent = IllI11lI1lI1
+    Instance.new("UICorner", Illll1I1IIIl).CornerRadius = UDim.new(0, 4)
+    
+    local lII1IIIlIlII = Instance.new("TextLabel")
+    lII1IIIlIlII.Size = UDim2.new(1, -40, 1, 0)
+    lII1IIIlIlII.Position = UDim2.new(0, 10, 0, 0)
+    lII1IIIlIlII.BackgroundTransparency = 1
+    lII1IIIlIlII.Text = text
+    lII1IIIlIlII.TextColor3 = I11llIII1I1I.Theme.Text
+    lII1IIIlIlII.Font = Enum.Font.Code
+    lII1IIIlIlII.TextSize = 12
+    lII1IIIlIlII.TextXAlignment = Enum.TextXAlignment.Left
+    lII1IIIlIlII.Parent = Illll1I1IIIl
+    
+    local lIII1III1I1l = Instance.new("Frame")
+    lIII1III1I1l.Size = UDim2.new(0, 16, 0, 16)
+    lIII1III1I1l.Position = UDim2.new(1, -26, 0.5, -8)
+    lIII1III1I1l.BackgroundColor3 = default and I11llIII1I1I.Theme.Accent or I11llIII1I1I.Theme.Background
+    lIII1III1I1l.Parent = Illll1I1IIIl
+    Instance.new("UICorner", lIII1III1I1l).CornerRadius = UDim.new(0, 4)
+    local lI1lI11IllII = Instance.new("UIStroke")
+    lI1lI11IllII.Color = I11llIII1I1I.Theme.Accent
+    lI1lI11IllII.Parent = lIII1III1I1l
+    
+    local l1l1l11111Il = default
+    Illll1I1IIIl.MouseButton1Click:Connect(function()
+        l1l1l11111Il = not l1l1l11111Il
+        l1IllIIlII1I:Create(lIII1III1I1l, TweenInfo.new(0.2), {BackgroundColor3 = l1l1l11111Il and I11llIII1I1I.Theme.Accent or I11llIII1I1I.Theme.Background}):Play()
+        callback(l1l1l11111Il)
+    end)
+    
+    -- Run initial callback silently
+    task.spawn(callback, l1l1l11111Il)
+end
+
+local function CreateSlider(IllI11lI1lI1, text, min, II1IlIIlll11, default, callback)
+    local l11l11I1111I = Instance.new("Frame")
+    l11l11I1111I.Size = UDim2.new(1, 0, 0, 45)
+    l11l11I1111I.BackgroundColor3 = I11llIII1I1I.Theme.Foreground
+    l11l11I1111I.BackgroundTransparency = 0.2
+    l11l11I1111I.Parent = IllI11lI1lI1
+    Instance.new("UICorner", l11l11I1111I).CornerRadius = UDim.new(0, 4)
+    
+    local lII1IIIlIlII = Instance.new("TextLabel")
+    lII1IIIlIlII.Size = UDim2.new(1, -10, 0, 20)
+    lII1IIIlIlII.Position = UDim2.new(0, 10, 0, 2)
+    lII1IIIlIlII.BackgroundTransparency = 1
+    lII1IIIlIlII.Text = text .. " : " .. default
+    lII1IIIlIlII.TextColor3 = I11llIII1I1I.Theme.Text
+    lII1IIIlIlII.Font = Enum.Font.Code
+    lII1IIIlIlII.TextSize = 12
+    lII1IIIlIlII.TextXAlignment = Enum.TextXAlignment.Left
+    lII1IIIlIlII.Parent = l11l11I1111I
+    
+    local II11llI1II11 = Instance.new("Frame")
+    II11llI1II11.Size = UDim2.new(1, -20, 0, 6)
+    II11llI1II11.Position = UDim2.new(0, 10, 0, 28)
+    II11llI1II11.BackgroundColor3 = I11llIII1I1I.Theme.Background
+    II11llI1II11.BorderSizePixel = 0
+    II11llI1II11.Parent = l11l11I1111I
+    Instance.new("UICorner", II11llI1II11).CornerRadius = UDim.new(1, 0)
+    
+    local Ill1lllI11II = Instance.new("Frame")
+    Ill1lllI11II.Size = UDim2.new((default - min) / (II1IlIIlll11 - min), 0, 1, 0)
+    Ill1lllI11II.BackgroundColor3 = I11llIII1I1I.Theme.Accent
+    Ill1lllI11II.BorderSizePixel = 0
+    Ill1lllI11II.Parent = II11llI1II11
+    Instance.new("UICorner", Ill1lllI11II).CornerRadius = UDim.new(1, 0)
+    
+    local IlII1IllllI1 = Instance.new("TextButton")
+    IlII1IllllI1.Size = UDim2.new(1, 0, 1, 0)
+    IlII1IllllI1.BackgroundTransparency = 1
+    IlII1IllllI1.Text = ""
+    IlII1IllllI1.Parent = II11llI1II11
+    
+    local llIII1IllII1 = false
+    IlII1IllllI1.MouseButton1Down:Connect(function() llIII1IllII1 = true end)
+    RegisterConnection(I1I11llll1II.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then llIII1IllII1 = false end end))
+    RegisterConnection(I1I11llll1II.InputChanged:Connect(function(input)
+        if llIII1IllII1 and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local llIIIIl1IlII = math.clamp((input.Position.X - II11llI1II11.AbsolutePosition.X) / II11llI1II11.AbsoluteSize.X, 0, 1)
+            local lI111IIIl11I = math.floor(min + ((II1IlIIlll11 - min) * llIIIIl1IlII))
+            Ill1lllI11II.Size = UDim2.new(llIIIIl1IlII, 0, 1, 0)
+            lII1IIIlIlII.Text = text .. " : " .. lI111IIIl11I
+            callback(lI111IIIl11I)
+        end
+    end))
+end
+
+local function CreateKeybind(IllI11lI1lI1, text, default, callback)
+    local Illll1I1IIIl = Instance.new("TextButton")
+    Illll1I1IIIl.Size = UDim2.new(1, 0, 0, 32)
+    Illll1I1IIIl.BackgroundColor3 = I11llIII1I1I.Theme.Foreground
+    Illll1I1IIIl.BackgroundTransparency = 0.2
+    Illll1I1IIIl.Text = ""
+    Illll1I1IIIl.AutoButtonColor = false
+    Illll1I1IIIl.Parent = IllI11lI1lI1
+    Instance.new("UICorner", Illll1I1IIIl).CornerRadius = UDim.new(0, 4)
+    
+    local lII1IIIlIlII = Instance.new("TextLabel")
+    lII1IIIlIlII.Size = UDim2.new(1, -10, 1, 0)
+    lII1IIIlIlII.Position = UDim2.new(0, 10, 0, 0)
+    lII1IIIlIlII.BackgroundTransparency = 1
+    local I1111IIl1111 = default and (default.Name or default.UserInputType.Name) or "NONE"
+    if I1111IIl1111 == "MouseButton2" then I1111IIl1111 = "RMB" elseif I1111IIl1111 == "MouseButton1" then I1111IIl1111 = "LMB" end
+    lII1IIIlIlII.Text = text .. " : " .. I1111IIl1111
+    lII1IIIlIlII.TextColor3 = I11llIII1I1I.Theme.Text
+    lII1IIIlIlII.Font = Enum.Font.Code
+    lII1IIIlIlII.TextSize = 12
+    lII1IIIlIlII.TextXAlignment = Enum.TextXAlignment.Left
+    lII1IIIlIlII.Parent = Illll1I1IIIl
+    
+    local III111Il1IIl = false
+    Illll1I1IIIl.MouseButton1Click:Connect(function()
+        if III111Il1IIl then return end
+        III111Il1IIl = true
+        lII1IIIlIlII.Text = text .. " : ..."
+        lII1IIIlIlII.TextColor3 = I11llIII1I1I.Theme.Accent
+        
+        local IlI11lIIIlll
+        IlI11lIIIlll = I1I11llll1II.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.Keyboard or input.UserInputType.Name:find("MouseButton") then
+                IlI11lIIIlll:Disconnect()
+                III111Il1IIl = false
+                
+                local lI111IIIl11I = (input.UserInputType == Enum.UserInputType.Keyboard) and input.KeyCode or input.UserInputType
+                local I1IllIlI1I1l = lI111IIIl11I.Name
+                if I1IllIlI1I1l == "MouseButton1" then I1IllIlI1I1l = "LMB"
+                elseif I1IllIlI1I1l == "MouseButton2" then I1IllIlI1I1l = "RMB"
+                elseif I1IllIlI1I1l == "MouseButton3" then I1IllIlI1I1l = "MMB" end
+                
+                lII1IIIlIlII.Text = text .. " : " .. I1IllIlI1I1l
+                lII1IIIlIlII.TextColor3 = I11llIII1I1I.Theme.Text
+                callback(lI111IIIl11I)
+            end
+        end)
+    end)
+    task.spawn(callback, default)
+end
+
+local function CreateCycle(IllI11lI1lI1, text, options, defaultIdx, callback)
+    local Illll1I1IIIl = Instance.new("TextButton")
+    Illll1I1IIIl.Size = UDim2.new(1, 0, 0, 32)
+    Illll1I1IIIl.BackgroundColor3 = I11llIII1I1I.Theme.Foreground
+    Illll1I1IIIl.BackgroundTransparency = 0.2
+    Illll1I1IIIl.Text = ""
+    Illll1I1IIIl.AutoButtonColor = false
+    Illll1I1IIIl.Parent = IllI11lI1lI1
+    Instance.new("UICorner", Illll1I1IIIl).CornerRadius = UDim.new(0, 4)
+    
+    local lII1IIIlIlII = Instance.new("TextLabel")
+    lII1IIIlIlII.Size = UDim2.new(1, -10, 1, 0)
+    lII1IIIlIlII.Position = UDim2.new(0, 10, 0, 0)
+    lII1IIIlIlII.BackgroundTransparency = 1
+    lII1IIIlIlII.Text = text .. " : " .. options[defaultIdx]
+    lII1IIIlIlII.TextColor3 = I11llIII1I1I.Theme.Text
+    lII1IIIlIlII.Font = Enum.Font.Code
+    lII1IIIlIlII.TextSize = 12
+    lII1IIIlIlII.TextXAlignment = Enum.TextXAlignment.Left
+    lII1IIIlIlII.Parent = Illll1I1IIIl
+    
+    local III11Ill11Il = defaultIdx
+    Illll1I1IIIl.MouseButton1Click:Connect(function()
+        III11Ill11Il = (III11Ill11Il % #options) + 1
+        lII1IIIlIlII.Text = text .. " : " .. options[III11Ill11Il]
+        callback(options[III11Ill11Il])
+    end)
+    task.spawn(callback, options[defaultIdx])
+end
+
+-- // ESP System & Renderer
+local Il11l1II1IIl = {}
+
+-- Create reusable Drawing objects for ESP
+local function CreateESPDrawings()
+    local lIIl11IlII1l = {}
+    lIIl11IlII1l.Box = RegisterDrawing(Drawing.new("Square"))
+    lIIl11IlII1l.Box.Thickness = 1.5
+    lIIl11IlII1l.Box.Filled = false
+    
+    lIIl11IlII1l.HealthBg = RegisterDrawing(Drawing.new("Line"))
+    lIIl11IlII1l.HealthBg.Thickness = 6
+    lIIl11IlII1l.HealthBg.Color = Color3.fromRGB(0, 0, 0)
+    
+    lIIl11IlII1l.HealthFill = RegisterDrawing(Drawing.new("Line"))
+    lIIl11IlII1l.HealthFill.Thickness = 4
+    
+    lIIl11IlII1l.Name = RegisterDrawing(Drawing.new("Text"))
+    lIIl11IlII1l.Name.Size = 14
+    lIIl11IlII1l.Name.Center = true
+    lIIl11IlII1l.Name.Outline = true
+    lIIl11IlII1l.Name.Color = Color3.fromRGB(255, 255, 255)
+    
+    lIIl11IlII1l.Distance = RegisterDrawing(Drawing.new("Text"))
+    lIIl11IlII1l.Distance.Size = 12
+    lIIl11IlII1l.Distance.Center = true
+    lIIl11IlII1l.Distance.Outline = true
+    lIIl11IlII1l.Distance.Color = Color3.fromRGB(200, 200, 200)
+    
+    lIIl11IlII1l.Tracer = RegisterDrawing(Drawing.new("Line"))
+    lIIl11IlII1l.Tracer.Thickness = 1
+    
+    lIIl11IlII1l.HeadDot = RegisterDrawing(Drawing.new("Circle"))
+    lIIl11IlII1l.HeadDot.Filled = true
+    lIIl11IlII1l.HeadDot.Thickness = 1
+    
+    lIIl11IlII1l.SkeletonLines = {}
+    for i = 1, 14 do
+        local Il11Il1l111I = RegisterDrawing(Drawing.new("Line"))
+        Il11Il1l111I.Thickness = 1.5
+        Il11Il1l111I.Visible = false
+        table.insert(lIIl11IlII1l.SkeletonLines, Il11Il1l111I)
+    end
+    
+    return lIIl11IlII1l
+end
+
+local function ClearDrawings(lIIl11IlII1l)
+    if not lIIl11IlII1l then return end
+    lIIl11IlII1l.Box.Visible = false lIIl11IlII1l.HealthBg.Visible = false lIIl11IlII1l.HealthFill.Visible = false
+    lIIl11IlII1l.Name.Visible = false lIIl11IlII1l.Distance.Visible = false lIIl11IlII1l.Tracer.Visible = false lIIl11IlII1l.HeadDot.Visible = false
+    for _, Il11Il1l111I in ipairs(lIIl11IlII1l.SkeletonLines) do Il11Il1l111I.Visible = false end
+end
+
+-- ESP Target Gatherer Loop (Runs slowly to preserve FPS)
+task.spawn(function()
+    while I11IlI11lll1.Parent do
+        local lIII111I1Il1 = {}
+        
+        local lIl1I1l1I11I = I11llIII1I1I.ESP.Player.Box or I11llIII1I1I.ESP.Player.Name or I11llIII1I1I.ESP.Player.Distance or I11llIII1I1I.ESP.Player.HealthBar or I11llIII1I1I.ESP.Player.Line or I11llIII1I1I.ESP.Player.Skeleton or I11llIII1I1I.ESP.Player.HeadDot
+        local IIlIIlllIIlI = I11llIII1I1I.ESP.NPC.Box or I11llIII1I1I.ESP.NPC.Name or I11llIII1I1I.ESP.NPC.Distance or I11llIII1I1I.ESP.NPC.HealthBar or I11llIII1I1I.ESP.NPC.Line or I11llIII1I1I.ESP.NPC.Skeleton or I11llIII1I1I.ESP.NPC.HeadDot
+        local I1lIl1llIIIl = I11llIII1I1I.ESP.Exit.Box or I11llIII1I1I.ESP.Exit.Name or I11llIII1I1I.ESP.Exit.Distance
+        
+        -- Entities in Workspace (Players + Enemy NPCs)
+        -- User noted: "player character humanoid is on workspace"
+        if lIl1I1l1I11I or IIlIIlllIIlI then
+            for _, obj in pairs(llIII1lI1Ill:GetDescendants()) do
+                if obj:IsA("Model") and obj ~= II1l1Il1I11l.Character then
+                    local ll1II1l1lll1 = obj:FindFirstChild("Humanoid")
+                    local l1l11llIl1Il = obj:FindFirstChild("HumanoidRootPart") or obj:FindFirstChild("Torso")
+                    if ll1II1l1lll1 and l1l11llIl1Il and ll1II1l1lll1.Health > 0 then
+                        local l1I11ll1l11I = ll1IIl1l1lIl:GetPlayerFromCharacter(obj) ~= nil
+                        if (l1I11ll1l11I and lIl1I1l1I11I) or (not l1I11ll1l11I and IIlIIlllIIlI) then
+                            local lll1l1I11l1I = l1I11ll1l11I and "Player" or "NPC"
+                            local I111111l1lI1 = l1I11ll1l11I and Color3.fromRGB(0, 255, 100) or Color3.fromRGB(255, 50, 50)
+                            table.insert(lIII111I1Il1, {Obj = obj, Hrp = l1l11llIl1Il, Hum = ll1II1l1lll1, Type = lll1l1I11l1I, Name = obj.Name, Color = I111111l1lI1})
+                        end
+                    end
+                end
+            end
+        end
+        
+        -- Exits
+        if I1lIl1llIIIl then
+            local IllI1I11IIIl = llIII1lI1Ill:FindFirstChild("NoCollision")
+            if IllI1I11IIIl and IllI1I11IIIl:FindFirstChild("ExitLocations") then
+                for _, exit in pairs(IllI1I11IIIl.ExitLocations:GetChildren()) do
+                    table.insert(lIII111I1Il1, {Obj = exit, Hrp = exit, Type = "Exit", Name = "Extraction", Color = Color3.fromRGB(0, 200, 255)})
+                end
+            end
+        end
+        
+        -- Loot Gatherer
+        local l1lII1lII11I = false
+        for _, v in pairs(I11llIII1I1I.ESP.Loot) do if v then l1lII1lII11I = true break end end
+        
+        if l1lII1lII11I then
+            local IlIlI1Illl11 = {
+                {Node = llIII1lI1Ill, Descendants = false},
+                {Node = llIII1lI1Ill:FindFirstChild("Containers"), Descendants = true},
+                {Node = llIII1lI1Ill:FindFirstChild("LootContainers"), Descendants = true}
+            }
+            for _, fData in ipairs(IlIlI1Illl11) do
+                if fData.Node then
+                    local l111111IlII1 = fData.Descendants and fData.Node:GetDescendants() or fData.Node:GetChildren()
+                    for _, v in pairs(l111111IlII1) do
+                        if v:IsA("Model") or v:IsA("BasePart") then
+                            local I1111l1lIlIl = nil
+                            for lootName, enabled in pairs(I11llIII1I1I.ESP.Loot) do
+                                if enabled and (v.Name == lootName or string.find(v.Name, lootName)) then
+                                    I1111l1lIlIl = lootName
+                                    break
+                                end
+                            end
+
+                            if I1111l1lIlIl then
+                                local IIl1IIl1l11I = v:IsA("BasePart") and v or (v:IsA("Model") and (v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart", true)))
+                                if IIl1IIl1l11I then
+                                    local I1IIlllll1ll = ""
+                                    local l11lll1l1lII = v:FindFirstChild("Inventory")
+                                    if l11lll1l1lII then
+                                        local l111111IlII1 = {}
+                                        for _, item in pairs(l11lll1l1lII:GetChildren()) do table.insert(l111111IlII1, item.Name) end
+                                        if #l111111IlII1 > 0 then I1IIlllll1ll = "\n[" .. table.concat(l111111IlII1, ", ") .. "]" end
+                                    end
+                                    
+                                    local lI111lIlIlIl = Color3.fromRGB(200, 200, 200)
+                                    if I1111l1lIlIl:find("Military") or I1111l1lIlIl == "GrenadeCrate" then lI111lIlIlIl = Color3.fromRGB(0, 255, 100)
+                                    elseif I1111l1lIlIl:find("Bag") then lI111lIlIlIl = Color3.fromRGB(255, 200, 50)
+                                    elseif I1111l1lIlIl:find("SupplyDrop") or I1111l1lIlIl:find("Shipping") or I1111l1lIlIl == "LargeABPOPABox" then lI111lIlIlIl = Color3.fromRGB(50, 150, 255) end
+                                    
+                                    table.insert(lIII111I1Il1, {Obj = v, Hrp = IIl1IIl1l11I, Type = "Loot", Name = string.format("[%s]%s", I1111l1lIlIl:upper(), I1IIlllll1ll), Color = lI111lIlIlIl})
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        
+        if I11llIII1I1I.ESP.Dropped then
+            local II1l1II11IIl = llIII1lI1Ill:FindFirstChild("DroppedItems")
+            if II1l1II11IIl then
+                for _, v in pairs(II1l1II11IIl:GetChildren()) do
+                        local IIl1IIl1l11I = v:IsA("BasePart") and v or (v:IsA("Model") and (v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart", true)))
+                    if IIl1IIl1l11I and IIl1IIl1l11I:IsA("BasePart") then
+                        table.insert(lIII111I1Il1, {Obj = v, Hrp = IIl1IIl1l11I, Type = "Loot", Name = string.format("[DROP: %s]", v.Name:upper()), Color = Color3.fromRGB(255, 255, 255)})
+                    end
+                end
+            end
+        end
+        
+        if I11llIII1I1I.ESP.Mines then
+            local IllI1I11IIIl = llIII1lI1Ill:FindFirstChild("NoCollision")
+            local I1l11I1llI11 = IllI1I11IIIl and IllI1I11IIIl:FindFirstChild("AiZones")
+            local l11I111lI1ll = I1l11I1llI11 and I1l11I1llI11:FindFirstChild("BridgeClaymores")
+            if l11I111lI1ll then
+                for _, v in pairs(l11I111lI1ll:GetChildren()) do
+                    local Ill11I11lI1l = v:FindFirstChild("SpawnedItem")
+                    if Ill11I11lI1l and Ill11I11lI1l:IsA("ObjectValue") and Ill11I11lI1l.Value then
+                            local IIl1IIl1l11I = Ill11I11lI1l.Value:IsA("BasePart") and Ill11I11lI1l.Value or (Ill11I11lI1l.Value:IsA("Model") and (Ill11I11lI1l.Value.PrimaryPart or Ill11I11lI1l.Value:FindFirstChildWhichIsA("BasePart", true)))
+                        if IIl1IIl1l11I and IIl1IIl1l11I:IsA("BasePart") then table.insert(lIII111I1Il1, {Obj = Ill11I11lI1l.Value, Hrp = IIl1IIl1l11I, Type = "Loot", Name = "[CLAYMORE]", Color = I11llIII1I1I.Theme.Danger}) end
+                    end
+                end
+            end
+            local Il1ll11I1I1I = llIII1lI1Ill:FindFirstChild("AiZones")
+            local IlIlI1I1lIl1 = Il1ll11I1I1I and Il1ll11I1I1I:FindFirstChild("OutpostLandmines")
+            if IlIlI1I1lIl1 then
+                for _, v in pairs(IlIlI1I1lIl1:GetChildren()) do
+                        local IIl1IIl1l11I = v:IsA("BasePart") and v or (v:IsA("Model") and (v.PrimaryPart or v:FindFirstChildWhichIsA("BasePart", true)))
+                    if IIl1IIl1l11I and IIl1IIl1l11I:IsA("BasePart") then table.insert(lIII111I1Il1, {Obj = v, Hrp = IIl1IIl1l11I, Type = "Loot", Name = "[LANDMINE]", Color = I11llIII1I1I.Theme.Danger}) end
+                end
+            end
+        end
+
+        Il11l1II1IIl = lIII111I1Il1
+        task.wait(1)
+    end
+end)
+
+local l1lIlI1III1l = {}
+
+-- Core ESP Render Loop (Runs every frame)
+RegisterConnection(I1l11llI1II1.RenderStepped:Connect(function()
+    local l1l1lIlII1ll = {}
+    local I1Il111llII1 = Vector2.new(lII1lIllIIll.ViewportSize.X / 2, lII1lIllIIll.ViewportSize.Y)
+    local Il1ll1llIIll = II1l1Il1I11l.Character and II1l1Il1I11l.Character:FindFirstChild("HumanoidRootPart") and II1l1Il1I11l.Character.HumanoidRootPart.Position
+    
+    for _, t in ipairs(Il11l1II1IIl) do
+        if not t.Obj or not t.Obj.Parent then continue end
+        
+        local I1llII111lll = Il1ll1llIIll and (Il1ll1llIIll - t.Hrp.Position).Magnitude or 0
+        if I1llII111lll > I11llIII1I1I.ESP.MaxDistance then continue end
+        
+        l1l1lIlII1ll[t.Obj] = true
+        if not l1lIlI1III1l[t.Obj] then l1lIlI1III1l[t.Obj] = CreateESPDrawings() end
+        local lIIl11IlII1l = l1lIlI1III1l[t.Obj]
+        
+        local Il1lIIlI1ll1, lIl1l11I1lII = lII1lIllIIll:WorldToViewportPoint(t.Hrp.Position)
+        
+        -- Entity specifics
+        local lIII111llIlI = t.Obj:FindFirstChild("Head")
+        local III11l1Ill1I = lIII111llIlI and lIII111llIlI.Position + Vector3.new(0, 0.5, 0) or t.Hrp.Position + Vector3.new(0, 3, 0)
+        local I111IlII11l1 = t.Hrp.Position - Vector3.new(0, 3, 0)
+
+        if t.Type == "Loot" then
+            III11l1Ill1I = t.Hrp.Position + Vector3.new(0, 1.5, 0)
+            I111IlII11l1 = t.Hrp.Position - Vector3.new(0, 1.5, 0)
+        end
+        
+        local I1IIII1lIl11, Il1IIl1lIlI1 = lII1lIllIIll:WorldToViewportPoint(III11l1Ill1I)
+        local lI1I11IIlllI, Ill11IIIllII = lII1lIllIIll:WorldToViewportPoint(I111IlII11l1)
+        
+        local llI1Illll1I1 = I11llIII1I1I.ESP[t.Type]
+        if t.Type == "Loot" then
+            llI1Illll1I1 = { Box = true, Name = true, Distance = true, HealthBar = false, Line = false, Skeleton = false, HeadDot = false }
+        end
+        
+        if lIl1l11I1lII and Il1IIl1lIlI1 and Ill11IIIllII then
+            local IIll1I1llll1 = math.abs(lI1I11IIlllI.Y - I1IIII1lIl11.Y)
+            local I1I111lIll11 = IIll1I1llll1 * 0.6
+            
+            -- Box
+            if llI1Illll1I1 and llI1Illll1I1.Box then
+                lIIl11IlII1l.Box.Size = Vector2.new(I1I111lIll11, IIll1I1llll1)
+                lIIl11IlII1l.Box.Position = Vector2.new(I1IIII1lIl11.X - I1I111lIll11/2, I1IIII1lIl11.Y)
+                lIIl11IlII1l.Box.Color = t.Color
+                lIIl11IlII1l.Box.Visible = true
+            else lIIl11IlII1l.Box.Visible = false end
+            
+            -- Health Bar
+            if llI1Illll1I1 and llI1Illll1I1.HealthBar and t.Hum then
+                local I1I11I11111l = math.clamp(t.Hum.Health / t.Hum.MaxHealth, 0, 1)
+                local IlIl11I1111I = IIll1I1llll1 * I1I11I11111l
+                
+                lIIl11IlII1l.HealthBg.From = Vector2.new(I1IIII1lIl11.X - I1I111lIll11/2 - 8, I1IIII1lIl11.Y)
+                lIIl11IlII1l.HealthBg.To = Vector2.new(I1IIII1lIl11.X - I1I111lIll11/2 - 8, lI1I11IIlllI.Y)
+                lIIl11IlII1l.HealthBg.Visible = true
+                
+                lIIl11IlII1l.HealthFill.From = Vector2.new(I1IIII1lIl11.X - I1I111lIll11/2 - 8, lI1I11IIlllI.Y)
+                lIIl11IlII1l.HealthFill.To = Vector2.new(I1IIII1lIl11.X - I1I111lIll11/2 - 8, lI1I11IIlllI.Y - IlIl11I1111I)
+                lIIl11IlII1l.HealthFill.Color = Color3.fromHSV(I1I11I11111l * 0.3, 1, 1)
+                lIIl11IlII1l.HealthFill.Visible = true
+            else lIIl11IlII1l.HealthBg.Visible = false lIIl11IlII1l.HealthFill.Visible = false end
+            
+            -- Text (Name / Distance)
+            if llI1Illll1I1 and llI1Illll1I1.Name then
+                lIIl11IlII1l.Name.Text = (t.Type == "Loot" and t.Name) or string.format("[%s]", t.Name)
+                lIIl11IlII1l.Name.Position = Vector2.new(I1IIII1lIl11.X, I1IIII1lIl11.Y - 18)
+                lIIl11IlII1l.Name.Color = t.Color
+                lIIl11IlII1l.Name.Visible = true
+            else lIIl11IlII1l.Name.Visible = false end
+            
+            if llI1Illll1I1 and llI1Illll1I1.Distance then
+                lIIl11IlII1l.Distance.Text = string.format("%dm", math.floor(I1llII111lll))
+                lIIl11IlII1l.Distance.Position = Vector2.new(lI1I11IIlllI.X, lI1I11IIlllI.Y + 2)
+                lIIl11IlII1l.Distance.Visible = true
+            else lIIl11IlII1l.Distance.Visible = false end
+            
+            -- Tracer Line
+            if llI1Illll1I1 and llI1Illll1I1.Line then
+                lIIl11IlII1l.Tracer.From = I1Il111llII1
+                lIIl11IlII1l.Tracer.To = Vector2.new(lI1I11IIlllI.X, lI1I11IIlllI.Y)
+                lIIl11IlII1l.Tracer.Color = t.Color
+                lIIl11IlII1l.Tracer.Visible = true
+            else lIIl11IlII1l.Tracer.Visible = false end
+            
+            -- Head Dot
+            if llI1Illll1I1 and llI1Illll1I1.HeadDot and lIII111llIlI then
+                local I1Il1111lIIl, IIll11lIlII1 = lII1lIllIIll:WorldToViewportPoint(lIII111llIlI.Position)
+                if IIll11lIlII1 then
+                    lIIl11IlII1l.HeadDot.Position = Vector2.new(I1Il1111lIIl.X, I1Il1111lIIl.Y)
+                    lIIl11IlII1l.HeadDot.Radius = math.clamp(100 / I1llII111lll, 2, 10)
+                    lIIl11IlII1l.HeadDot.Color = I11llIII1I1I.Theme.Accent
+                    lIIl11IlII1l.HeadDot.Visible = true
+                else lIIl11IlII1l.HeadDot.Visible = false end
+            else lIIl11IlII1l.HeadDot.Visible = false end
+            
+            -- 3D Skeleton
+            if llI1Illll1I1 and llI1Illll1I1.Skeleton and (t.Type == "Player" or t.Type == "NPC") then
+                local lllI1I1IIlll = t.Obj:FindFirstChild("UpperTorso") ~= nil
+                local l1lIl1I1llll = lllI1I1IIlll and {
+                    {"Head", "UpperTorso"}, {"UpperTorso", "LowerTorso"},
+                    {"LowerTorso", "LeftUpperLeg"}, {"LeftUpperLeg", "LeftLowerLeg"}, {"LeftLowerLeg", "LeftFoot"},
+                    {"LowerTorso", "RightUpperLeg"}, {"RightUpperLeg", "RightLowerLeg"}, {"RightLowerLeg", "RightFoot"},
+                    {"UpperTorso", "LeftUpperArm"}, {"LeftUpperArm", "LeftLowerArm"}, {"LeftLowerArm", "LeftHand"},
+                    {"UpperTorso", "RightUpperArm"}, {"RightUpperArm", "RightLowerArm"}, {"RightLowerArm", "RightHand"}
+                } or {
+                    {"Head", "Torso"}, {"Torso", "Left Arm"}, {"Torso", "Right Arm"},
+                    {"Torso", "Left Leg"}, {"Torso", "Right Leg"}
+                }
+                
+                for i, p in ipairs(l1lIl1I1llll) do
+                    local Ill1111llI11 = t.Obj:FindFirstChild(p[1]) or t.Obj:FindFirstChild(p[1]:gsub("Upper", ""):gsub("Lower", ""))
+                    local Ill11llI1lll = t.Obj:FindFirstChild(p[2]) or t.Obj:FindFirstChild(p[2]:gsub("Upper", ""):gsub("Lower", ""))
+                    local lI1lI1I1l1II = lIIl11IlII1l.SkeletonLines[i]
+                    if Ill1111llI11 and Ill11llI1lll and lI1lI1I1l1II then
+                        local II11lI1llllI, lll1l1II11lI = lII1lIllIIll:WorldToViewportPoint(Ill1111llI11.Position)
+                        local Il1llIII1I11, l111II1lIIlI = lII1lIllIIll:WorldToViewportPoint(Ill11llI1lll.Position)
+                        if lll1l1II11lI and l111II1lIIlI then
+                            lI1lI1I1l1II.From = Vector2.new(II11lI1llllI.X, II11lI1llllI.Y)
+                            lI1lI1I1l1II.To = Vector2.new(Il1llIII1I11.X, Il1llIII1I11.Y)
+                            lI1lI1I1l1II.Color = t.Color
+                            lI1lI1I1l1II.Visible = true
+                        else lI1lI1I1l1II.Visible = false end
+                    elseif lI1lI1I1l1II then lI1lI1I1l1II.Visible = false end
+                end
+                for i = #l1lIl1I1llll + 1, #lIIl11IlII1l.SkeletonLines do lIIl11IlII1l.SkeletonLines[i].Visible = false end
+            else
+                for _, lI1lI1I1l1II in ipairs(lIIl11IlII1l.SkeletonLines) do lI1lI1I1l1II.Visible = false end
+            end
+            
+        else
+            ClearDrawings(lIIl11IlII1l)
+        end
+    end
+    
+    -- Cleanup inactive drawings
+    for obj, lIIl11IlII1l in pairs(l1lIlI1III1l) do
+        if not l1l1lIlII1ll[obj] then
+            ClearDrawings(lIIl11IlII1l)
+            -- Note: Memory cleanup for disconnected objects happens gracefully
+        end
+    end
+end))
+
+-- // Combat Logic System
+
+local function GetClosestTarget()
+    local II11lI11lIII, lIlIIllIllIl = nil, math.huge
+    local llII1llIl111 = I1I11llll1II:GetMouseLocation()
+    
+    local Ill11l1llllI = {}
+    for _, p in pairs(ll1IIl1l1lIl:GetPlayers()) do if p ~= II1l1Il1I11l and p.Character then table.insert(Ill11l1llllI, p.Character) end end
+    for _, obj in pairs(llIII1lI1Ill:GetDescendants()) do
+        if obj:IsA("Model") and obj ~= II1l1Il1I11l.Character and obj:FindFirstChild("Humanoid") and not ll1IIl1l1lIl:GetPlayerFromCharacter(obj) then
+            table.insert(Ill11l1llllI, obj)
+        end
+    end
+
+    for _, char in ipairs(Ill11l1llllI) do
+        local ll1II1l1lll1 = char:FindFirstChild("Humanoid")
+        local IIl1IIl1l11I = char:FindFirstChild(I11llIII1I1I.Combat.AimPart) or char:FindFirstChild("Head") or char:FindFirstChild("Torso")
+        if ll1II1l1lll1 and ll1II1l1lll1.Health > 0 and IIl1IIl1l11I then
+            local Il1lIIlI1ll1, lIl1l11I1lII = lII1lIllIIll:WorldToViewportPoint(IIl1IIl1l11I.Position)
+            if lIl1l11I1lII then
+                local I1llII111lll = (llII1llIl111 - Vector2.new(Il1lIIlI1ll1.X, Il1lIIlI1ll1.Y)).Magnitude
+                if I1llII111lll < lIlIIllIllIl then
+                    lIlIIllIllIl = I1llII111lll
+                    II11lI11lIII = IIl1IIl1l11I
+                end
+            end
+        end
+    end
+    return II11lI11lIII
+end
+
+local I1II1II1111I = nil
+
+RegisterConnection(I1l11llI1II1.RenderStepped:Connect(function()
+
+    local II1lI1111III = false
+    if I11llIII1I1I.Combat.Aimbot then
+        local l1II11lIllI1 = I11llIII1I1I.Combat.AimKey
+        if type(l1II11lIllI1) == "userdata" then
+            if tostring(l1II11lIllI1):find("MouseButton") then II1lI1111III = I1I11llll1II:IsMouseButtonPressed(l1II11lIllI1)
+            else II1lI1111III = I1I11llll1II:IsKeyDown(l1II11lIllI1) end
+        end
+    end
+        
+    -- Main Aimbot Lock
+    if II1lI1111III then
+        if not I1II1II1111I then
+            I1II1II1111I = GetClosestTarget()
+        end
+        
+        if I1II1II1111I then
+            local I1llIIll1Il1 = I1II1II1111I.Parent
+            if not I1llIIll1Il1 or not I1llIIll1Il1:FindFirstChild("Humanoid") or I1llIIll1Il1.Humanoid.Health <= 0 then
+                I1II1II1111I = nil
+            else
+                local ll1lIII1llIl = I1II1II1111I.Position
+                -- If aiming at Head, adjust position to the front of the face
+                if I1II1II1111I.Name == "Head" then
+                    ll1lIII1llIl = ll1lIII1llIl + (I1II1II1111I.CFrame.LookVector * (I1II1II1111I.Size.Z / 2))
+                end
+                lII1lIllIIll.CFrame = CFrame.new(lII1lIllIIll.CFrame.Position, ll1lIII1llIl)
+            end
+        end
+    else
+        I1II1II1111I = nil
+    end
+end))
+
+-- Weapon Mods (No Recoil)
+task.spawn(function()
+    while I11IlI11lll1.Parent do
+        task.wait(2)
+        if (I11llIII1I1I.Combat.NoRecoil or I11llIII1I1I.Combat.InstaHit) and getgc then
+            pcall(function()
+                for _, v in pairs(getgc(true)) do
+                    if type(v) == "table" then
+                        if I11llIII1I1I.Combat.NoRecoil then
+                            for _, k in ipairs({"Recoil", "CameraRecoil", "Kick", "KickUp", "KickDown", "KickLeft", "KickRight", "VRecoil", "HRecoil", "RecoilMin", "RecoilMax", "CamKickMin", "CamKickMax"}) do
+                                local lI111IIIl11I = rawget(v, k)
+                                if type(lI111IIIl11I) == "number" then rawset(v, k, 0)
+                                elseif type(lI111IIIl11I) == "table" and #lI111IIIl11I > 0 then rawset(v, k, {0,0,0})
+                                elseif typeof(lI111IIIl11I) == "Vector3" then rawset(v, k, Vector3.new(0,0,0))
+                                elseif typeof(lI111IIIl11I) == "CFrame" then rawset(v, k, CFrame.new()) end
+                            end
+                        end
+                        if I11llIII1I1I.Combat.InstaHit then
+                            -- Safely modify highly specific bullet keys
+                            for _, k in ipairs({"BulletSpeed", "MuzzleVelocity", "ProjectileSpeed", "InitialVelocity"}) do
+                                if type(rawget(v, k)) == "number" then rawset(v, k, 3000) end
+                            end
+                            for _, k in ipairs({"BulletDrop", "ProjectileDrop", "BulletGravity"}) do
+                                if type(rawget(v, k)) == "number" then rawset(v, k, 0) end
+                            end
+                            
+                            -- Only touch generic names ("Speed", "Gravity") if we verify this is a weapon/bullet table
+                            local lI1Ill1lI1Il = rawget(v, "Damage") or rawget(v, "BaseDamage") or rawget(v, "Penetration") or rawget(v, "Hitbox")
+                            if lI1Ill1lI1Il then
+                                if type(rawget(v, "Speed")) == "number" then rawset(v, "Speed", 3000) end
+                                if type(rawget(v, "Velocity")) == "number" then rawset(v, "Velocity", 3000) end
+                                if type(rawget(v, "Gravity")) == "number" then rawset(v, "Gravity", 0) end
+                                if type(rawget(v, "Drop")) == "number" then rawset(v, "Drop", 0) end
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- Zoom Logic
+RegisterConnection(I1l11llI1II1.RenderStepped:Connect(function()
+    if I11llIII1I1I.Character.ZoomEnabled then
+        lII1lIllIIll.FieldOfView = I11llIII1I1I.Character.ZoomFOV
+    else
+        lII1lIllIIll.FieldOfView = I11llIII1I1I.Character.FOV
+    end
+end))
+
+RegisterConnection(I1I11llll1II.InputBegan:Connect(function(input, l1l1lIlII1ll)
+    if l1l1lIlII1ll then return end
+    local I1lIl1I1IlIl = false
+    if input.UserInputType == Enum.UserInputType.Keyboard then
+        if input.KeyCode == I11llIII1I1I.Character.ZoomKey then I1lIl1I1IlIl = true end
+    elseif input.UserInputType.Name:find("MouseButton") then
+        if input.UserInputType == I11llIII1I1I.Character.ZoomKey then I1lIl1I1IlIl = true end
+    end
+    
+    if I1lIl1I1IlIl then
+        I11llIII1I1I.Character.ZoomEnabled = not I11llIII1I1I.Character.ZoomEnabled
+    end
+end))
+
+-- // TABS CREATION // --
+
+-- 1. COMBAT TAB
+local II1lIl1III11, II1II11II1I1 = CreateTab("Combat")
+CreateSection(II1lIl1III11, "AIM ASSIST")
+CreateToggle(II1lIl1III11, "Enable Aimbot", false, function(v) I11llIII1I1I.Combat.Aimbot = v end)
+CreateCycle(II1lIl1III11, "Aim Part", {"Head", "Torso"}, 1, function(v) I11llIII1I1I.Combat.AimPart = v end)
+CreateKeybind(II1lIl1III11, "Aim Key", Enum.UserInputType.MouseButton2, function(v) I11llIII1I1I.Combat.AimKey = v end)
+
+CreateSection(II1II11II1I1, "WEAPON MODS")
+CreateToggle(II1II11II1I1, "No Recoil", false, function(v) I11llIII1I1I.Combat.NoRecoil = v end)
+CreateToggle(II1II11II1I1, "Instant Hit", false, function(v) I11llIII1I1I.Combat.InstaHit = v end)
+
+-- 2. CHARACTER TAB
+local l1I1llIIIlII, llIIlIIlIl1I = CreateTab("Character")
+CreateSection(l1I1llIIIlII, "ZOOM")
+CreateKeybind(l1I1llIIIlII, "Zoom Key", Enum.KeyCode.Z, function(v) I11llIII1I1I.Character.ZoomKey = v end)
+CreateSlider(l1I1llIIIlII, "Zoom FOV", 1, 120, 20, function(v) I11llIII1I1I.Character.ZoomFOV = v end)
+
+CreateSection(llIIlIIlIl1I, "VISUALS")
+CreateToggle(llIIlIIlIl1I, "Fullbright", false, function(v)
+    if v then
+        game.Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+        game.Lighting.Brightness = 2
+    else
+        game.Lighting.Ambient = Color3.fromRGB(0, 0, 0)
+        game.Lighting.Brightness = 1
+    end
+end)
+CreateSlider(llIIlIIlIl1I, "Field of View", 70, 120, 70, function(v)
+    I11llIII1I1I.Character.FOV = v
+end)
+
+-- 3. ESP TAB (The major overhaul)
+local II1I1Il1111l, lIlII1llIlI1 = CreateTab("ESP")
+CreateSection(II1I1Il1111l, "MASTER CONTROLS")
+CreateSlider(II1I1Il1111l, "Max Distance", 100, 5000, 500, function(v) I11llIII1I1I.ESP.MaxDistance = v end)
+
+CreateSection(II1I1Il1111l, "PLAYER ESP")
+CreateToggle(II1I1Il1111l, "Show Box", false, function(v) I11llIII1I1I.ESP.Player.Box = v end)
+CreateToggle(II1I1Il1111l, "Show Name", false, function(v) I11llIII1I1I.ESP.Player.Name = v end)
+CreateToggle(II1I1Il1111l, "Show Distance", false, function(v) I11llIII1I1I.ESP.Player.Distance = v end)
+CreateToggle(II1I1Il1111l, "Show Health Bar", false, function(v) I11llIII1I1I.ESP.Player.HealthBar = v end)
+CreateToggle(II1I1Il1111l, "Show Tracer Lines", false, function(v) I11llIII1I1I.ESP.Player.Line = v end)
+CreateToggle(II1I1Il1111l, "Show 3D Skeleton Rig", false, function(v) I11llIII1I1I.ESP.Player.Skeleton = v end)
+CreateToggle(II1I1Il1111l, "Show Head Dot", false, function(v) I11llIII1I1I.ESP.Player.HeadDot = v end)
+
+CreateSection(lIlII1llIlI1, "NPC ESP")
+CreateToggle(lIlII1llIlI1, "Show Box", false, function(v) I11llIII1I1I.ESP.NPC.Box = v end)
+CreateToggle(lIlII1llIlI1, "Show Name", false, function(v) I11llIII1I1I.ESP.NPC.Name = v end)
+CreateToggle(lIlII1llIlI1, "Show Distance", false, function(v) I11llIII1I1I.ESP.NPC.Distance = v end)
+CreateToggle(lIlII1llIlI1, "Show Health Bar", false, function(v) I11llIII1I1I.ESP.NPC.HealthBar = v end)
+CreateToggle(lIlII1llIlI1, "Show Tracer Lines", false, function(v) I11llIII1I1I.ESP.NPC.Line = v end)
+CreateToggle(lIlII1llIlI1, "Show 3D Skeleton Rig", false, function(v) I11llIII1I1I.ESP.NPC.Skeleton = v end)
+CreateToggle(lIlII1llIlI1, "Show Head Dot", false, function(v) I11llIII1I1I.ESP.NPC.HeadDot = v end)
+
+CreateSection(lIlII1llIlI1, "EXTRACTION ESP")
+CreateToggle(lIlII1llIlI1, "Show Box", false, function(v) I11llIII1I1I.ESP.Exit.Box = v end)
+CreateToggle(lIlII1llIlI1, "Show Name", false, function(v) I11llIII1I1I.ESP.Exit.Name = v end)
+CreateToggle(lIlII1llIlI1, "Show Distance", false, function(v) I11llIII1I1I.ESP.Exit.Distance = v end)
+
+-- 4. LOOT TAB
+local lIIllI111I1I, IllII1IlI1I1 = CreateTab("Loot")
+
+CreateSection(lIIllI111I1I, "MILITARY")
+for _, I1IllIlI1I1l in ipairs({"GrenadeCrate", "LargeMilitaryBox", "MilitaryCrate", "SmallMilitaryBox"}) do
+    CreateToggle(lIIllI111I1I, I1IllIlI1I1l, false, function(v) I11llIII1I1I.ESP.Loot[I1IllIlI1I1l] = v end)
+end
+
+CreateSection(lIIllI111I1I, "SUPPLY DROPS")
+for _, I1IllIlI1I1l in ipairs({"SupplyDropEDF", "SupplyDropEDF_Default", "SupplyDropEDF_XMAS", "SupplyDropMilitary", "SupplyDropMilitary_Default", "SupplyDropMilitary_XMAS"}) do
+    CreateToggle(lIIllI111I1I, I1IllIlI1I1l, false, function(v) I11llIII1I1I.ESP.Loot[I1IllIlI1I1l] = v end)
+end
+
+CreateSection(lIIllI111I1I, "SHIPPING")
+for _, I1IllIlI1I1l in ipairs({"LargeABPOPABox", "LargeShippingCrate", "SmallShippingCrate"}) do
+    CreateToggle(lIIllI111I1I, I1IllIlI1I1l, false, function(v) I11llIII1I1I.ESP.Loot[I1IllIlI1I1l] = v end)
+end
+
+CreateSection(IllII1IlI1I1, "BAGS")
+for _, I1IllIlI1I1l in ipairs({"KGBBag", "MedBag", "SatchelBag", "SportBag"}) do
+    CreateToggle(IllII1IlI1I1, I1IllIlI1I1l, false, function(v) I11llIII1I1I.ESP.Loot[I1IllIlI1I1l] = v end)
+end
+
+CreateSection(IllII1IlI1I1, "WORLD")
+for _, I1IllIlI1I1l in ipairs({"CashRegister", "FilingCabinet", "Fridge", "HiddenCache", "ModificationStation", "PC", "Safe", "SerumContainer", "Toolbox"}) do
+    CreateToggle(IllII1IlI1I1, I1IllIlI1I1l, false, function(v) I11llIII1I1I.ESP.Loot[I1IllIlI1I1l] = v end)
+end
+
+CreateSection(IllII1IlI1I1, "OTHER LOOT")
+CreateToggle(IllII1IlI1I1, "Dropped Items", false, function(v) I11llIII1I1I.ESP.Dropped = v end)
+CreateToggle(IllII1IlI1I1, "Claymores / Mines", false, function(v) I11llIII1I1I.ESP.Mines = v end)
+
+-- System Toggle Bind (RightControl)
+RegisterConnection(I1I11llll1II.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.RightControl then
+        lll1IlIII111.Visible = not lll1IlIII111.Visible
+    end
+end))
+
+Notify("System Online", "Welcome to Project Delta Premium.", 3)
